@@ -499,12 +499,12 @@ function respond(from_address, text, response){
 			onDone(texts.insertMyAddress());
 		}
 
-		function getAttestation(device_address, user_address) {
+		function getAttestation(receiving_address) {
 			return new Promise(resolve => {
 				db.query(
 					`SELECT scan_result, attestation_date, transaction_id, extracted_data, user_address
 					FROM transactions JOIN receiving_addresses USING(receiving_address) JOIN attestation_units USING(transaction_id)
-					WHERE (receiving_addresses.device_address=? OR receiving_addresses.user_address=?) ORDER BY transaction_id DESC LIMIT 1`, [device_address, user_address], resolve);
+					WHERE receiving_addresses.receiving_address=? ORDER BY transaction_id DESC LIMIT 1`, [receiving_address], resolve);
 			})
 		}
 		
@@ -771,7 +771,7 @@ function respond(from_address, text, response){
 					let has_attestation = await hasSuccessfulOrOngoingAttestation(from_address, userInfo.user_address);
 					return device.sendMessageToDevice(from_address, 'text', response + texts.pleasePayOrProvider(receiving_address, price, userInfo.user_address, userInfo.service_provider, objDiscountedPriceInUSD, has_attestation));
 				}
-				let rows = await getAttestation(from_address, userInfo.user_address);
+				let rows = await getAttestation(receiving_address);
 				if (rows.length === 0)
 					return device.sendMessageToDevice(from_address, 'text', response + texts.pleasePayOrProvider(receiving_address, price, userInfo.user_address, userInfo.service_provider, objDiscountedPriceInUSD));
 				let row = rows[0];
