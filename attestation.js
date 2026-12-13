@@ -140,7 +140,7 @@ app.post('*/cb', function(req, res) {
 		return res.send(JSON.stringify({result: 'error', error: "no jumioIdScanReference"}));
 	}
 	db.query(
-		"SELECT transaction_id, scan_result FROM transactions WHERE jumioIdScanReference=?", 
+		"SELECT transaction_id, scan_result FROM transactions CROSS JOIN receiving_addresses USING(receiving_address) WHERE jumioIdScanReference=? AND service_provider = 'jumio'", 
 		[body.jumioIdScanReference], 
 		rows => {
 			if (rows.length === 0){
@@ -168,7 +168,7 @@ app.get('*/smartid', function(req, res) {
 		});
 	}
 	db.query(
-		"SELECT transaction_id, scan_result FROM transactions WHERE jumioIdScanReference=?", 
+		"SELECT transaction_id, scan_result FROM transactions CROSS JOIN receiving_addresses USING(receiving_address) WHERE jumioIdScanReference=? AND service_provider = 'eideasy'", 
 		[query.state], 
 		rows => {
 			if (rows.length === 0){
@@ -202,7 +202,7 @@ function handleVeriffCallback(req, res) {
 	if (body && body.verification && body.verification.id) {
 		if (req.header('X-AUTH-CLIENT') === conf.apiVeriffPublicKey && req.header('X-SIGNATURE') === veriffApi.generateSignature(body)) {
 			db.query(
-				"SELECT transaction_id, scan_result FROM transactions WHERE jumioIdScanReference=?", 
+				"SELECT transaction_id, scan_result FROM transactions CROSS JOIN receiving_addresses USING(receiving_address) WHERE jumioIdScanReference=? AND service_provider = 'veriff'", 
 				[body.verification.id], 
 				rows => {
 					if (rows.length){
@@ -239,7 +239,7 @@ function handleSmartIdCallback(req, res) {
 		});
 	}
 	db.query(
-		"SELECT transaction_id, scan_result FROM transactions WHERE jumioIdScanReference=?", 
+		"SELECT transaction_id, scan_result FROM transactions CROSS JOIN receiving_addresses USING(receiving_address) WHERE jumioIdScanReference=? AND service_provider = 'eideasy'", 
 		[query.state], 
 		rows => {
 			if (rows.length === 0){
