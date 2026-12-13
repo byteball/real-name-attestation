@@ -132,6 +132,7 @@ app.set('trust proxy', true); // get remote address when using proxy
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
+/*
 app.post('*/cb', function(req, res) {
 	let body = req.body;
 	console.error('received callback', body);
@@ -157,6 +158,7 @@ app.post('*/cb', function(req, res) {
 		}
 	);
 });
+*/
 
 app.get('*/smartid', function(req, res) {
 	let query = req.query;
