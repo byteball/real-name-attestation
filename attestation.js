@@ -133,7 +133,7 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
 /*
-app.post('*/cb', function(req, res) {
+app.post('* /cb', function(req, res) {
 	let body = req.body;
 	console.error('received callback', body);
 	if (!body.jumioIdScanReference){
